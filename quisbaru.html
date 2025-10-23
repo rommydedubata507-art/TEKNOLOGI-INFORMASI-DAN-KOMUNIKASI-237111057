@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis TIK Kelas VII - Komponen dan Cara Kerja Komputer</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: #0c0c2b;
+            color: #fff;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        /* Spider-Man Web Background */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(200, 0, 0, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(200, 0, 0, 0.1) 0%, transparent 50%),
+                linear-gradient(45deg, rgba(0, 0, 0, 0.3) 0%, transparent 50%),
+                linear-gradient(135deg, rgba(0, 0, 0, 0.3) 0%, transparent 50%);
+            z-index: -1;
+        }
+        
+        .web {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at center, rgba(255,255,255,0.1) 1px, transparent 1px),
+                linear-gradient(to right, rgba(255,255,255,0.05) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255,255,255,0.05) 1px, transparent 1px);
+            background-size: 50px 50px, 50px 50px, 50px 50px;
+            z-index: -1;
+            opacity: 0.3;
+        }
+        
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: rgba(10, 10, 40, 0.9);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(200, 0, 0, 0.3);
+            overflow: hidden;
+            border: 2px solid #d10000;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .spider-logo {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            width: 50px;
+            height: 50px;
+            background: url('https://cdn-icons-png.flaticon.com/512/616/616487.png') no-repeat center;
+            background-size: contain;
+            filter: drop-shadow(0 0 5px rgba(209, 0, 0, 0.7));
+            z-index: 2;
+        }
+        
+        header {
+            background: linear-gradient(to right, #0c0c2b, #d10000, #0c0c2b);
+            color: white;
+            padding: 25px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        header::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0,0 L100,0 L100,100 Z" fill="rgba(255,255,255,0.1)"/></svg>');
+            background-size: cover;
+        }
+        
+        header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+            position: relative;
+            color: #fff;
+        }
+        
+        header p {
+            font-size: 16px;
+            opacity: 0.9;
+            position: relative;
+        }
+        
+        .form-container, .quiz-intro {
+            padding: 30px;
+            text-align: center;
+            background-color: rgba(20, 20, 60, 0.8);
+            border-bottom: 1px solid #d10000;
+        }
+        
+        .form-container h2, .quiz-intro h2 {
+            margin-bottom: 20px;
+            color: #fff;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #fff;
+        }
+        
+        input[type="text"], input[type="email"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #444;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+        
+        input[type="text"]:focus, input[type="email"]:focus {
+            border-color: #d10000;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(209, 0, 0, 0.3);
+        }
+        
+        .error-message {
+            color: #ff6b6b;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+        
+        .quiz-intro p {
+            margin-bottom: 20px;
+            font-size: 18px;
+            text-align: left;
+            color: #fff;
+        }
+        
+        .user-info {
+            background: rgba(30, 30, 80, 0.8);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: left;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+            border: 1px solid #d10000;
+        }
+        
+        .user-info p {
+            margin-bottom: 8px;
+            font-size: 16px;
+            color: #fff;
+        }
+        
+        .start-btn, .submit-btn {
+            background: linear-gradient(to right, #d10000, #8b0000);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 18px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(209, 0, 0, 0.4);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .start-btn::before, .submit-btn::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: 0.5s;
+        }
+        
+        .start-btn:hover::before, .submit-btn:hover::before {
+            left: 100%;
+        }
+        
+        .start-btn:hover, .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(209, 0, 0, 0.6);
+        }
+        
+        .quiz-container {
+            padding: 25px;
+            display: none;
+        }
+        
+        .question {
+            font-size: 20px;
+            margin-bottom: 20px;
+            font-weight: 600;
+            color: #fff;
+        }
+        
+        .options {
+            margin-bottom: 25px;
+        }
+        
+        .option {
+            display: block;
+            padding: 15px;
+            margin-bottom: 10px;
+            background-color: rgba(40, 40, 80, 0.8);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 2px solid transparent;
+            color: #fff;
+        }
+        
+        .option:hover {
+            background-color: rgba(60, 60, 100, 0.8);
+            transform: translateX(5px);
+            border-color: #d10000;
+        }
+        
+        .option.selected {
+            background-color: rgba(80, 0, 0, 0.8);
+            border-color: #d10000;
+            transform: translateX(5px);
+        }
+        
+        .option.correct {
+            background-color: rgba(0, 80, 0, 0.8);
+            border-color: #00cc00;
+        }
+        
+        .option.incorrect {
+            background-color: rgba(80, 0, 0, 0.8);
+            border-color: #ff3333;
+        }
+        
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        
+        .nav-btn {
+            background: linear-gradient(to right, #d10000, #8b0000);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .nav-btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+        
+        .nav-btn:disabled {
+            background: #555;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .result-container {
+            padding: 25px;
+            text-align: center;
+            display: none;
+        }
+        
+        .result-container h2 {
+            margin-bottom: 20px;
+            color: #fff;
+        }
+        
+        .score {
+            font-size: 72px;
+            font-weight: bold;
+            color: #d10000;
+            margin: 20px 0;
+            text-shadow: 0 0 10px rgba(209, 0, 0, 0.7);
+        }
+        
+        .feedback {
+            font-size: 18px;
+            margin-bottom: 25px;
+            padding: 15px;
+            background: rgba(30, 30, 80, 0.8);
+            border-radius: 10px;
+            color: #fff;
+            border: 1px solid #d10000;
+        }
+        
+        .certificate-info {
+            background: rgba(30, 30, 80, 0.8);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: left;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+            border: 1px solid #d10000;
+        }
+        
+        .certificate-info h3 {
+            margin-bottom: 15px;
+            color: #fff;
+            text-align: center;
+        }
+        
+        .certificate-info p {
+            margin-bottom: 8px;
+            font-size: 16px;
+            color: #fff;
+        }
+        
+        .restart-btn {
+            background: linear-gradient(to right, #d10000, #8b0000);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 18px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .restart-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(209, 0, 0, 0.6);
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background-color: rgba(60, 60, 100, 0.8);
+            border-radius: 4px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(to right, #d10000, #8b0000);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        .question-counter {
+            text-align: right;
+            margin-bottom: 10px;
+            color: #aaa;
+            font-size: 14px;
+        }
+        
+        .spider-character {
+            position: fixed;
+            width: 150px;
+            height: 200px;
+            background-size: contain;
+            background-repeat: no-repeat;
+            z-index: 0;
+            opacity: 0.7;
+            animation: swing 4s ease-in-out infinite;
+        }
+        
+        .spider-character.left {
+            top: 10%;
+            left: 5%;
+            background-image: url('https://cdn.pixabay.com/photo/2022/10/24/18/10/spiderman-7544454_1280.png');
+            transform-origin: top center;
+        }
+        
+        .spider-character.right {
+            bottom: 10%;
+            right: 5%;
+            background-image: url('https://cdn.pixabay.com/photo/2022/10/24/18/10/spiderman-7544455_1280.png');
+            transform-origin: bottom center;
+            animation-delay: 2s;
+        }
+        
+        @keyframes swing {
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(5deg); }
+        }
+        
+        .spider-theme-text {
+            color: #d10000;
+            text-shadow: 0 0 5px rgba(209, 0, 0, 0.5);
+        }
+        
+        @media (max-width: 768px) {
+            .spider-character {
+                display: none;
+            }
+            
+            .container {
+                border-radius: 10px;
+            }
+            
+            header h1 {
+                font-size: 24px;
+            }
+            
+            .question {
+                font-size: 18px;
+            }
+            
+            .option {
+                padding: 12px;
+            }
+            
+            .form-container, .quiz-intro {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="web"></div>
+    <div class="spider-character left"></div>
+    <div class="spider-character right"></div>
+    
+    <div class="container">
+        <div class="spider-logo"></div>
+        
+        <header>
+            <h1><i class="fas fa-laptop-code"></i> Kuis TIK Kelas VII</h1>
+            <p>Komponen dan Cara Kerja Komputer - <span class="spider-theme-text">Tema Spider-Man</span></p>
+        </header>
+        
+        <!-- Form Data Diri -->
+        <div class="form-container" id="form-container">
+            <h2><i class="fas fa-user-graduate"></i> Data Peserta</h2>
+            <p>Silakan isi data diri Anda sebelum memulai kuis</p>
+            
+            <div class="form-group">
+                <label for="nama">Nama Lengkap</label>
+                <input type="text" id="nama" placeholder="Masukkan nama lengkap Anda">
+                <div class="error-message" id="nama-error">Nama lengkap harus diisi</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="nim">NIM</label>
+                <input type="text" id="nim" placeholder="Masukkan NIM Anda">
+                <div class="error-message" id="nim-error">NIM harus diisi</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" placeholder="Masukkan email valid Anda">
+                <div class="error-message" id="email-error">Email harus valid</div>
+            </div>
+            
+            <button class="submit-btn" id="submit-data">
+                <i class="fas fa-check"></i> Lanjut ke Kuis
+            </button>
+        </div>
+        
+        <!-- Halaman Pengenalan Kuis -->
+        <div class="quiz-intro" id="intro" style="display: none;">
+            <h2><i class="fas fa-info-circle"></i> Informasi Kuis</h2>
+            <p>Uji pengetahuan Anda tentang materi <strong>Komponen dan Cara Kerja Komputer</strong>!</p>
+            <p>Kuis ini terdiri dari 10 pertanyaan pilihan ganda. Pilih jawaban yang paling tepat untuk setiap pertanyaan.</p>
+            
+            <div class="user-info">
+                <p><strong>Nama:</strong> <span id="display-nama"></span></p>
+                <p><strong>NIM:</strong> <span id="display-nim"></span></p>
+                <p><strong>Email:</strong> <span id="display-email"></span></p>
+            </div>
+            
+            <button class="start-btn" id="start-btn">
+                <i class="fas fa-play"></i> Mulai Kuis
+            </button>
+        </div>
+        
+        <!-- Kuis -->
+        <div class="quiz-container" id="quiz">
+            <div class="question-counter" id="question-counter">Pertanyaan 1 dari 10</div>
+            <div class="progress-bar">
+                <div class="progress" id="progress"></div>
+            </div>
+            <div class="question" id="question"></div>
+            <div class="options" id="options"></div>
+            <div class="navigation">
+                <button class="nav-btn" id="prev-btn" disabled>
+                    <i class="fas fa-arrow-left"></i> Sebelumnya
+                </button>
+                <button class="nav-btn" id="next-btn">
+                    Selanjutnya <i class="fas fa-arrow-right"></i>
+                </button>
+                <button class="nav-btn" id="submit-btn" style="display: none;">
+                    <i class="fas fa-paper-plane"></i> Lihat Hasil
+                </button>
+            </div>
+        </div>
+        
+        <!-- Hasil Kuis -->
+        <div class="result-container" id="result">
+            <h2><i class="fas fa-award"></i> Hasil Kuis Anda</h2>
+            
+            <div class="certificate-info">
+                <h3><i class="fas fa-certificate"></i> Sertifikat Peserta</h3>
+                <p><strong>Nama:</strong> <span id="result-nama"></span></p>
+                <p><strong>NIM:</strong> <span id="result-nim"></span></p>
+                <p><strong>Email:</strong> <span id="result-email"></span></p>
+                <p><strong>Tanggal:</strong> <span id="result-date"></span></p>
+            </div>
+            
+            <div class="score" id="score">0</div>
+            <div class="feedback" id="feedback"></div>
+            
+            <button class="restart-btn" id="restart-btn">
+                <i class="fas fa-redo"></i> Ulangi Kuis
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Data pertanyaan kuis
+        const quizData = [
+            {
+                question: "Apa pengertian komputer menurut materi yang telah dipelajari?",
+                options: [
+                    "Alat elektronik untuk bermain game",
+                    "Alat elektronik yang dapat menerima data (input), mengolah data (process), dan menghasilkan informasi (output)",
+                    "Alat untuk mencetak dokumen",
+                    "Alat untuk berkomunikasi jarak jauh"
+                ],
+                correct: 1
+            },
+            {
+                question: "Manakah dari berikut ini yang termasuk perangkat keras (hardware)?",
+                options: [
+                    "Microsoft Word",
+                    "Windows 10",
+                    "Keyboard",
+                    "Pengguna komputer"
+                ],
+                correct: 2
+            },
+            {
+                question: "Manakah dari berikut ini yang termasuk perangkat lunak (software)?",
+                options: [
+                    "Monitor",
+                    "Mouse",
+                    "Sistem Operasi",
+                    "Printer"
+                ],
+                correct: 2
+            },
+            {
+                question: "Siapa yang termasuk dalam kategori brainware?",
+                options: [
+                    "CPU",
+                    "Monitor",
+                    "Guru dan siswa",
+                    "Keyboard"
+                ],
+                correct: 2
+            },
+            {
+                question: "Bagaimana siklus kerja komputer (IPO Cycle)?",
+                options: [
+                    "Input → Output → Process",
+                    "Process → Input → Output",
+                    "Input → Process → Output → Storage",
+                    "Output → Process → Input"
+                ],
+                correct: 2
+            },
+            {
+                question: "Contoh perangkat input adalah...",
+                options: [
+                    "Monitor",
+                    "Printer",
+                    "Speaker",
+                    "Keyboard"
+                ],
+                correct: 3
+            },
+            {
+                question: "Contoh perangkat output adalah...",
+                options: [
+                    "Mouse",
+                    "Scanner",
+                    "Monitor",
+                    "Microphone"
+                ],
+                correct: 2
+            },
+            {
+                question: "Apa yang terjadi pada tahap proses dalam siklus kerja komputer?",
+                options: [
+                    "Data dimasukkan ke dalam komputer",
+                    "Data diolah menjadi informasi",
+                    "Informasi ditampilkan kepada pengguna",
+                    "Data disimpan untuk penggunaan selanjutnya"
+                ],
+                correct: 1
+            },
+            {
+                question: "Software yang termasuk sistem operasi adalah...",
+                options: [
+                    "Microsoft Word",
+                    "Adobe Photoshop",
+                    "Windows",
+                    "Google Chrome"
+                ],
+                correct: 2
+            },
+            {
+                question: "Apa yang dimaksud dengan storage dalam siklus kerja komputer?",
+                options: [
+                    "Proses memasukkan data",
+                    "Proses mengolah data",
+                    "Tempat menyimpan data dan informasi",
+                    "Proses menampilkan hasil"
+                ],
+                correct: 2
+            }
+        ];
+
+        // Variabel untuk melacak status kuis
+        let currentQuestion = 0;
+        let score = 0;
+        let userAnswers = new Array(quizData.length).fill(-1);
+        let userData = {};
+
+        // Elemen DOM
+        const formContainer = document.getElementById('form-container');
+        const introElement = document.getElementById('intro');
+        const quizElement = document.getElementById('quiz');
+        const resultElement = document.getElementById('result');
+        const submitDataBtn = document.getElementById('submit-data');
+        const startBtn = document.getElementById('start-btn');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const submitBtn = document.getElementById('submit-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const questionElement = document.getElementById('question');
+        const optionsElement = document.getElementById('options');
+        const scoreElement = document.getElementById('score');
+        const feedbackElement = document.getElementById('feedback');
+        const questionCounterElement = document.getElementById('question-counter');
+        const progressElement = document.getElementById('progress');
+        
+        // Elemen untuk data pengguna
+        const namaInput = document.getElementById('nama');
+        const nimInput = document.getElementById('nim');
+        const emailInput = document.getElementById('email');
+        const namaError = document.getElementById('nama-error');
+        const nimError = document.getElementById('nim-error');
+        const emailError = document.getElementById('email-error');
+        const displayNama = document.getElementById('display-nama');
+        const displayNim = document.getElementById('display-nim');
+        const displayEmail = document.getElementById('display-email');
+        const resultNama = document.getElementById('result-nama');
+        const resultNim = document.getElementById('result-nim');
+        const resultEmail = document.getElementById('result-email');
+        const resultDate = document.getElementById('result-date');
+
+        // Fungsi untuk validasi email
+        function validateEmail(email) {
+            const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return re.test(email);
+        }
+
+        // Fungsi untuk validasi form
+        function validateForm() {
+            let isValid = true;
+            
+            // Validasi nama
+            if (namaInput.value.trim() === '') {
+                namaError.style.display = 'block';
+                isValid = false;
+            } else {
+                namaError.style.display = 'none';
+            }
+            
+            // Validasi NIM
+            if (nimInput.value.trim() === '') {
+                nimError.style.display = 'block';
+                isValid = false;
+            } else {
+                nimError.style.display = 'none';
+            }
+            
+            // Validasi email
+            if (!validateEmail(emailInput.value.trim())) {
+                emailError.style.display = 'block';
+                isValid = false;
+            } else {
+                emailError.style.display = 'none';
+            }
+            
+            return isValid;
+        }
+
+        // Fungsi untuk menyimpan data pengguna
+        function saveUserData() {
+            userData = {
+                nama: namaInput.value.trim(),
+                nim: nimInput.value.trim(),
+                email: emailInput.value.trim()
+            };
+            
+            // Tampilkan data di halaman intro
+            displayNama.textContent = userData.nama;
+            displayNim.textContent = userData.nim;
+            displayEmail.textContent = userData.email;
+            
+            // Tampilkan data di halaman hasil
+            resultNama.textContent = userData.nama;
+            resultNim.textContent = userData.nim;
+            resultEmail.textContent = userData.email;
+            
+            // Tampilkan tanggal saat ini
+            const now = new Date();
+            resultDate.textContent = now.toLocaleDateString('id-ID', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+        }
+
+        // Fungsi untuk menampilkan form data diri
+        function showForm() {
+            formContainer.style.display = 'block';
+            introElement.style.display = 'none';
+            quizElement.style.display = 'none';
+            resultElement.style.display = 'none';
+        }
+
+        // Fungsi untuk menampilkan intro kuis
+        function showIntro() {
+            formContainer.style.display = 'none';
+            introElement.style.display = 'block';
+            quizElement.style.display = 'none';
+            resultElement.style.display = 'none';
+        }
+
+        // Fungsi untuk memulai kuis
+        function startQuiz() {
+            introElement.style.display = 'none';
+            quizElement.style.display = 'block';
+            showQuestion();
+        }
+
+        // Fungsi untuk menampilkan pertanyaan
+        function showQuestion() {
+            // Update progress bar
+            const progress = ((currentQuestion + 1) / quizData.length) * 100;
+            progressElement.style.width = `${progress}%`;
+            
+            // Update counter pertanyaan
+            questionCounterElement.textContent = `Pertanyaan ${currentQuestion + 1} dari ${quizData.length}`;
+            
+            // Tampilkan pertanyaan
+            questionElement.textContent = quizData[currentQuestion].question;
+            
+            // Kosongkan opsi sebelumnya
+            optionsElement.innerHTML = '';
+            
+            // Tampilkan opsi jawaban
+            quizData[currentQuestion].options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.classList.add('option');
+                
+                // Jika pengguna sudah memilih jawaban ini sebelumnya
+                if (userAnswers[currentQuestion] === index) {
+                    optionElement.classList.add('selected');
+                }
+                
+                optionElement.textContent = option;
+                optionElement.addEventListener('click', () => selectOption(index));
+                optionsElement.appendChild(optionElement);
+            });
+            
+            // Atur status tombol navigasi
+            prevBtn.disabled = currentQuestion === 0;
+            
+            if (currentQuestion === quizData.length - 1) {
+                nextBtn.style.display = 'none';
+                submitBtn.style.display = 'flex';
+            } else {
+                nextBtn.style.display = 'flex';
+                submitBtn.style.display = 'none';
+            }
+        }
+
+        // Fungsi untuk memilih opsi
+        function selectOption(index) {
+            // Hapus kelas selected dari semua opsi
+            const allOptions = document.querySelectorAll('.option');
+            allOptions.forEach(option => option.classList.remove('selected'));
+            
+            // Tambahkan kelas selected ke opsi yang dipilih
+            allOptions[index].classList.add('selected');
+            
+            // Simpan jawaban pengguna
+            userAnswers[currentQuestion] = index;
+        }
+
+        // Fungsi untuk pindah ke pertanyaan berikutnya
+        function nextQuestion() {
+            if (currentQuestion < quizData.length - 1) {
+                currentQuestion++;
+                showQuestion();
+            }
+        }
+
+        // Fungsi untuk kembali ke pertanyaan sebelumnya
+        function prevQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                showQuestion();
+            }
+        }
+
+        // Fungsi untuk menampilkan hasil
+        function showResult() {
+            // Hitung skor
+            score = 0;
+            for (let i = 0; i < quizData.length; i++) {
+                if (userAnswers[i] === quizData[i].correct) {
+                    score++;
+                }
+            }
+            
+            // Tampilkan hasil
+            quizElement.style.display = 'none';
+            resultElement.style.display = 'block';
+            scoreElement.textContent = `${score}/${quizData.length}`;
+            
+            // Berikan feedback berdasarkan skor
+            if (score === quizData.length) {
+                feedbackElement.textContent = "Sempurna! Anda benar-benar memahami materi Komponen dan Cara Kerja Komputer.";
+            } else if (score >= quizData.length * 0.7) {
+                feedbackElement.textContent = "Bagus! Anda memiliki pemahaman yang baik tentang Komponen dan Cara Kerja Komputer.";
+            } else if (score >= quizData.length * 0.5) {
+                feedbackElement.textContent = "Cukup baik. Anda memahami sebagian besar materi Komponen dan Cara Kerja Komputer.";
+            } else {
+                feedbackElement.textContent = "Anda perlu mempelajari kembali materi Komponen dan Cara Kerja Komputer.";
+            }
+        }
+
+        // Fungsi untuk mengulang kuis
+        function restartQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            userAnswers.fill(-1);
+            resultElement.style.display = 'none';
+            introElement.style.display = 'block';
+        }
+
+        // Event listeners
+        submitDataBtn.addEventListener('click', function() {
+            if (validateForm()) {
+                saveUserData();
+                showIntro();
+            }
+        });
+
+        startBtn.addEventListener('click', startQuiz);
+        nextBtn.addEventListener('click', nextQuestion);
+        prevBtn.addEventListener('click', prevQuestion);
+        submitBtn.addEventListener('click', showResult);
+        restartBtn.addEventListener('click', restartQuiz);
+
+        // Validasi email saat mengetik
+        emailInput.addEventListener('input', function() {
+            if (validateEmail(emailInput.value.trim())) {
+                emailError.style.display = 'none';
+            }
+        });
+
+        // Validasi nama saat mengetik
+        namaInput.addEventListener('input', function() {
+            if (namaInput.value.trim() !== '') {
+                namaError.style.display = 'none';
+            }
+        });
+
+        // Validasi NIM saat mengetik
+        nimInput.addEventListener('input', function() {
+            if (nimInput.value.trim() !== '') {
+                nimError.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
